@@ -1,0 +1,208 @@
+package voltaic.prefab.tile.types;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.model.data.ModelData;
+import voltaic.client.model.block.modelproperties.ModelPropertyConnections;
+import voltaic.common.block.connect.EnumConnectType;
+import voltaic.prefab.properties.types.PropertyTypes;
+import voltaic.prefab.properties.variant.SingleProperty;
+import voltaic.prefab.tile.GenericTile;
+
+public abstract class GenericConnectTile extends GenericTile implements IConnectTile {
+
+    // DUNSWE
+
+    public static final int DOWN_MASK = 0b00000000000000000000000000001111;
+    public static final int UP_MASK = 0b00000000000000000000000011110000;
+    public static final int NORTH_MASK = 0b00000000000000000000111100000000;
+    public static final int SOUTH_MASK = 0b00000000000000001111000000000000;
+    public static final int WEST_MASK = 0b00000000000011110000000000000000;
+    public static final int EAST_MASK = 0b00000000111100000000000000000000;
+
+    protected EnumConnectType[] connectionsArr = { EnumConnectType.NONE, EnumConnectType.NONE, EnumConnectType.NONE,
+	    EnumConnectType.NONE, EnumConnectType.NONE, EnumConnectType.NONE };
+
+    public final SingleProperty<Integer> connections = property(
+	    new SingleProperty<>(getPropertyManager(), PropertyTypes.INTEGER, "connections", 0)
+		    .onChange((property, old) -> {
+                        connectionsArr = readConnectionsInternal(property.getValue());
+			requestModelDataUpdate();
+			Level level = this.level;
+			if (level != null && level.isClientSide()) {
+			    level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 8); //
+			}
+
+		    })
+		    .onTileLoaded(property -> {
+                        connectionsArr = readConnectionsInternal(property.getValue());
+			requestModelDataUpdate();
+		    }).setShouldUpdateOnChange());
+
+    public final SingleProperty<BlockState> camoflaugedBlock = property(new SingleProperty<>(getPropertyManager(),
+	    PropertyTypes.BLOCK_STATE, "camoflaugedblock", Blocks.AIR.defaultBlockState()))
+	    .onChange((property, block) -> {
+		Level level = this.level;
+		if (level == null)
+		    return;
+
+		level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+	    }).onTileLoaded(property -> {
+		Level level = this.level;
+		if (level == null)
+		    return;
+
+		level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+	    }).setShouldUpdateOnChange();
+
+    public final SingleProperty<BlockState> scaffoldBlock = property(new SingleProperty<>(getPropertyManager(),
+	    PropertyTypes.BLOCK_STATE, "scaffoldblock", Blocks.AIR.defaultBlockState())).onChange((property, block) -> {
+		Level level = this.level;
+		if (level == null)
+		    return;
+
+		level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+	    }).onTileLoaded(property -> {
+		Level level = this.level;
+		if (level == null)
+		    return;
+
+		level.getChunkSource().getLightEngine().checkBlock(worldPosition);
+	    }).setShouldUpdateOnChange();
+
+    public GenericConnectTile(BlockEntityType<?> tile, BlockPos pos, BlockState state) {
+	super(tile, pos, state);
+    }
+
+    public void setCamoBlock(@Nullable BlockState state) {
+	if (state == null)
+	    return;
+
+	camoflaugedBlock.setValue(state);
+	setChanged();
+    }
+
+    public BlockState getCamoBlock() {
+	return camoflaugedBlock.getValue();
+    }
+
+    public boolean isCamoAir() {
+	return getCamoBlock().isAir();
+    }
+
+    public void setScaffoldBlock(@Nullable BlockState state) {
+	if (state == null)
+	    return;
+
+	scaffoldBlock.setValue(state);
+	setChanged();
+    }
+
+    public BlockState getScaffoldBlock() {
+	return scaffoldBlock.getValue();
+    }
+
+    public boolean isScaffoldAir() {
+	return getScaffoldBlock().isAir();
+    }
+
+    public EnumConnectType readConnection(Direction dir, int connections) {
+	if (connections == 0)
+	    return EnumConnectType.NONE;
+
+	int extracted = 0;
+	switch (dir) {
+	case DOWN:
+	    extracted = connections & DOWN_MASK;
+	    break;
+	case UP:
+	    extracted = connections & UP_MASK;
+	    break;
+	case NORTH:
+	    extracted = connections & NORTH_MASK;
+	    break;
+	case SOUTH:
+	    extracted = connections & SOUTH_MASK;
+	    break;
+	case WEST:
+	    extracted = connections & WEST_MASK;
+	    break;
+	case EAST:
+	    extracted = connections & EAST_MASK;
+	    break;
+	default:
+	    break;
+	}
+
+	return EnumConnectType.values()[extracted >> dir.ordinal() * 4];
+
+    }
+
+    public boolean writeConnections(Direction[] dirs, EnumConnectType[] connections) {
+
+	int connectionData = this.connections.getValue();
+	int masked;
+
+	for (Direction dir : dirs) {
+	    masked = switch (dir) {
+	    case DOWN -> connectionData & ~DOWN_MASK;
+	    case UP -> connectionData & ~UP_MASK;
+	    case NORTH -> connectionData & ~NORTH_MASK;
+	    case SOUTH -> connectionData & ~SOUTH_MASK;
+	    case WEST -> connectionData & ~WEST_MASK;
+	    case EAST -> connectionData & ~EAST_MASK;
+	    default -> 0;
+	    };
+	    connectionData = masked | connections[dir.ordinal()].ordinal() << dir.ordinal() * 4;
+	}
+
+	this.connections.setValue(connectionData);
+
+	return this.connections.isDirty();
+
+    }
+
+    public boolean writeConnection(Direction dir, EnumConnectType connection) {
+	int connectionData = connections.getValue();
+	int masked = switch (dir) {
+	case DOWN -> connectionData & ~DOWN_MASK;
+	case UP -> connectionData & ~UP_MASK;
+	case NORTH -> connectionData & ~NORTH_MASK;
+	case SOUTH -> connectionData & ~SOUTH_MASK;
+	case WEST -> connectionData & ~WEST_MASK;
+	case EAST -> connectionData & ~EAST_MASK;
+	default -> 0;
+	};
+
+	connectionData = masked | connection.ordinal() << dir.ordinal() * 4;
+
+	connections.setValue(connectionData);
+
+	return connections.isDirty();
+    }
+
+    @Override
+    public EnumConnectType[] readConnections() {
+	return connectionsArr;
+    }
+
+    private EnumConnectType[] readConnectionsInternal(int connections) {
+	EnumConnectType[] arr = new EnumConnectType[6];
+	for (Direction dir : Direction.values()) {
+	    arr[dir.ordinal()] = readConnection(dir, connections);
+	}
+	return arr;
+    }
+
+    @Override
+    public ModelData getModelData() {
+	return ModelData.builder().with(ModelPropertyConnections.INSTANCE, new ModelPropertyConnections.Snapshot(connectionsArr)).build();
+    }
+
+}

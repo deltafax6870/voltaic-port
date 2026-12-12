@@ -1,0 +1,132 @@
+package voltaic.common.block;
+
+import javax.annotation.Nullable;
+
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentBlock;
+import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentTile;
+import voltaic.api.tile.IMachine;
+import voltaic.common.block.states.VoltaicBlockStates;
+import voltaic.prefab.block.GenericMachineBlock;
+
+public class BlockMachine extends GenericMachineBlock implements IMultiblockParentBlock {
+
+    protected final IMachine machine;
+
+    public BlockMachine(IMachine machine, Identifier id) {
+	super(machine.getBlockEntitySupplier(), machine.getVoxelShapeProvider(), id);
+	this.machine = machine;
+	if (machine.usesLit()) {
+	    registerDefaultState(stateDefinition.any().setValue(VoltaicBlockStates.LIT, false));
+	}
+
+    }
+
+    @Override
+    public boolean propagatesSkylightDown(BlockState pState) {
+	if (machine.propegatesLightDown())
+	    return true;
+	return super.propagatesSkylightDown(pState);
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos) {
+
+	if (machine.isMultiblock())
+	    return isValidMultiblockPlacement(state, worldIn, pos,
+		    machine.getSubnodes()
+			    .getSubnodes(state.hasProperty(VoltaicBlockStates.FACING)
+				    ? state.getValue(VoltaicBlockStates.FACING)
+				    : Direction.NORTH));
+	return super.canSurvive(state, worldIn, pos);
+
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+	return machine.getRenderShape();
+    }
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter world, BlockPos pos) {
+
+	if (machine.getLitBrightness() > 0 && state.hasProperty(VoltaicBlockStates.LIT)
+		&& state.getValue(VoltaicBlockStates.LIT))
+	    return machine.getLitBrightness();
+
+	return super.getLightEmission(state, world, pos);
+    }
+
+    @Override
+    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, @Nullable LivingEntity placer,
+	    ItemStack stack) {
+	super.setPlacedBy(worldIn, pos, state, placer, stack);
+	BlockEntity tile = worldIn.getBlockEntity(pos);
+	if (hasMultiBlock() && tile instanceof IMultiblockParentTile multi && placer != null) {
+	    multi.onNodePlaced(worldIn, pos, state, placer, stack);
+	}
+    }
+
+    /**
+     * 1.21.5 deleted {@code Block#onRemove}. The multiblock subnode refresh this
+     * override performed now happens in
+     * {@link voltaic.prefab.tile.GenericTile#preRemoveSideEffects}, the only 1.21.5
+     * hook that still sees a valid block entity at the removed position.
+     */
+
+    @Override
+    public boolean hasMultiBlock() {
+	return machine.isMultiblock();
+    }
+
+    @Override
+    public boolean isIPlayerStorable() {
+	return machine.isPlayerStorable();
+    }
+
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
+	    boolean includeComponents) {
+	// NOTE: BlockEntity.saveToItem(ItemStack, HolderLookup.Provider) was removed in
+	// 1.21.4,
+	// so block-entity data is no longer copied onto the cloned stack here.
+	return super.getCloneItemStack(level, pos, state, includeComponents);
+    }
+
+    @Override
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+	BlockState blockState = super.getStateForPlacement(context);
+	if (blockState == null)
+	    return null;
+
+	return blockState.setValue(VoltaicBlockStates.LIT, false);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+	super.createBlockStateDefinition(builder);
+	builder.add(VoltaicBlockStates.LIT);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+	throw new UnsupportedOperationException("Need to implement CODEC");
+    }
+}

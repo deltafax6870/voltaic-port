@@ -1,0 +1,68 @@
+package voltaic.api.misc;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import voltaic.prefab.utilities.object.Location;
+import voltaic.registers.VoltaicCapabilities;
+
+public class CapabilityLocationStorage implements ILocationStorage {
+
+    public CapabilityLocationStorage(int size) {
+	// avoids null errors
+	for (int i = 0; i < size; i++) {
+	    locations.add(new Location(0, 0, 0));
+	}
+    }
+
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+	CompoundTag nbt = new CompoundTag();
+	nbt.putInt("size", locations.size());
+	for (int i = 0; i < locations.size(); i++) {
+	    locations.get(i).writeToNBT(nbt, VoltaicCapabilities.LOCATION_KEY + i);
+	}
+	return nbt;
+    }
+
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+	locations.clear();
+	for (int i = 0; i < nbt.getIntOr("size", 0); i++) {
+	    locations.add(Location.readFromNBT(nbt, VoltaicCapabilities.LOCATION_KEY + i));
+	}
+    }
+
+    private final List<Location> locations = new ArrayList<>();
+
+    @Override
+    public void setLocation(int index, double x, double y, double z) {
+	locations.set(index, new Location(x, y, z));
+    }
+
+    @Override
+    public Location getLocation(int index) {
+	return locations.get(index);
+    }
+
+    @Override
+    public void addLocation(double x, double y, double z) {
+	locations.add(new Location(x, y, z));
+    }
+
+    @Override
+    public void removeLocation(Location location) {
+	locations.remove(location);
+    }
+
+    @Override
+    public void clearLocations() {
+	locations.clear();
+    }
+
+    @Override
+    public List<Location> getLocations() {
+	return locations;
+    }
+
+}

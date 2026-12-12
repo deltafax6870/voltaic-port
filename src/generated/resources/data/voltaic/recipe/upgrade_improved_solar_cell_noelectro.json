@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "electrodynamics"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:dusts/redstone",
+    "C": "#c:ingots/gold",
+    "P": "#c:glass_panes",
+    "S": "#c:ingots/iron"
+  },
+  "pattern": [
+    "PPP",
+    "BCB",
+    "BSB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "voltaic:upgradeimprovedsolarcell"
+  }
+}

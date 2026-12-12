@@ -1,0 +1,193 @@
+package voltaic.prefab.screen.component.types;
+
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import voltaic.Voltaic;
+import voltaic.api.screen.ITexture;
+import voltaic.prefab.screen.component.ScreenComponentGeneric;
+
+public class ScreenComponentVerticalSlider extends ScreenComponentGeneric {
+    private int sliderYOffset = 0;
+    private boolean active = false;
+
+    private boolean isHeld = false;
+
+    private @Nullable Consumer<Integer> sliderDragConsumer;
+    private @Nullable Consumer<Integer> sliderClickConsumer;
+
+    public ScreenComponentVerticalSlider(int x, int y, int height) {
+	super(x, y, 14, Math.max(height, 30));
+    }
+
+    public ScreenComponentVerticalSlider setDragConsumer(Consumer<Integer> responder) {
+	sliderDragConsumer = responder;
+	return this;
+    }
+
+    public ScreenComponentVerticalSlider setClickConsumer(Consumer<Integer> responder) {
+	sliderClickConsumer = responder;
+	return this;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+	if (isValidClick(button)) {
+	    onMouseDrag(mouseX, mouseY, dragX, dragY);
+	    return true;
+	}
+	return false;
+    }
+
+    @Override
+    public void onMouseDrag(double mouseX, double mouseY, double dragX, double dragY) {
+	isHeld = true;
+	if (sliderDragConsumer != null) {
+	    sliderDragConsumer.accept((int) (mouseY - requireScreen().getGuiHeight()));
+	}
+	super.onMouseDrag(mouseX, mouseY, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+	if (!isHeld && isPointInSlider(xLocation, yLocation, mouseX - requireScreen().getGuiWidth(),
+		mouseY - requireScreen().getGuiHeight(), width, height) && sliderClickConsumer != null) {
+	    sliderClickConsumer.accept((int) (mouseY - requireScreen().getGuiHeight()));
+	}
+	return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+	isHeld = false;
+	return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected boolean isPointInRegion(int x, int y, double xAxis, double yAxis, int width, int height) {
+	return xAxis >= x && xAxis <= x + width - 1 && yAxis >= y + sliderYOffset + 2
+		&& yAxis <= y + 2 + sliderYOffset + 15;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+	// 1.21.4: blit takes (x, y, u, v, width, height, regionWidth, regionHeight,
+	// textureWidth, textureHeight) - u/v before the sizes.
+	ITexture bg = VerticalSliderTextures.SLIDER_BACKGROUND;
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1, guiHeight + yLocation,
+		bg.textureU(), bg.textureV(), width, 1, bg.textureWidth(), 1, bg.imageWidth(), bg.imageHeight());
+
+	int permutations = (int) ((height - 2) / 28.0D);
+	int remainder = height - permutations * 28 - 2;
+	for (int i = 0; i < permutations; i++) {
+	    graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
+		    guiHeight + yLocation + 1 + i * 28, bg.textureU(), bg.textureV() + 1, width, 28, bg.textureWidth(),
+		    28, bg.imageWidth(), bg.imageHeight());
+	}
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
+		guiHeight + yLocation + 1 + 28 * permutations, bg.textureU(), bg.textureV() + 1, width, remainder,
+		bg.textureWidth(), remainder, bg.imageWidth(), bg.imageHeight());
+	graphics.blit(RenderPipelines.GUI_TEXTURED, bg.getLocation(), guiWidth + xLocation - 1,
+		guiHeight + yLocation + height - 1, bg.textureU(), bg.textureV() + 29, width, 1, bg.textureWidth(), 1,
+		bg.imageWidth(), bg.imageHeight());
+
+	ITexture slider;
+	if (active) {
+	    slider = VerticalSliderTextures.SLIDER_ACTIVE;
+	} else {
+	    slider = VerticalSliderTextures.SLIDER_INACTIVE;
+	}
+	graphics.blit(RenderPipelines.GUI_TEXTURED, slider.getLocation(), guiWidth + xLocation,
+		guiHeight + yLocation + 1 + sliderYOffset, slider.textureU(), slider.textureV(), slider.textureWidth(),
+		slider.textureHeight(), slider.textureWidth(), slider.textureHeight(), slider.imageWidth(),
+		slider.imageHeight());
+    }
+
+    public void updateActive(boolean active) {
+	this.active = active;
+    }
+
+    public void setSliderYOffset(int offset) {
+	sliderYOffset = Math.min(offset, height - 2 - 15);
+    }
+
+    protected boolean isPointInSlider(int x, int y, double xAxis, double yAxis, int width, int height) {
+	return xAxis >= x && xAxis <= x + width - 1 && yAxis >= y && yAxis <= y + height - 1;
+    }
+
+    public boolean isSliderActive() {
+	return active;
+    }
+
+    public boolean isSliderHeld() {
+	return isHeld;
+    }
+
+    public static enum VerticalSliderTextures implements ITexture {
+	SLIDER_BACKGROUND(14, 30, 0, 0, 14, 30,
+		Voltaic.rl("textures/screen/component/verticalslider/vertical_slider_bg.png")),
+	SLIDER_ACTIVE(12, 15, 0, 0, 12, 15,
+		Voltaic.rl("textures/screen/component/verticalslider/vertical_slider_active.png")),
+	SLIDER_INACTIVE(12, 15, 0, 0, 12, 15,
+		Voltaic.rl("textures/screen/component/verticalslider/vertical_slider_inactive.png"));
+
+	private final int textureWidth;
+	private final int textureHeight;
+	private final int textureU;
+	private final int textureV;
+	private final int imageWidth;
+	private final int imageHeight;
+	private final Identifier loc;
+
+	private VerticalSliderTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
+		int imageHeight, Identifier loc) {
+	    this.textureWidth = textureWidth;
+	    this.textureHeight = textureHeight;
+	    this.textureU = textureU;
+	    this.textureV = textureV;
+	    this.imageWidth = imageWidth;
+	    this.imageHeight = imageHeight;
+	    this.loc = loc;
+	}
+
+	@Override
+	public Identifier getLocation() {
+	    return loc;
+	}
+
+	@Override
+	public int imageHeight() {
+	    return imageHeight;
+	}
+
+	@Override
+	public int imageWidth() {
+	    return imageWidth;
+	}
+
+	@Override
+	public int textureHeight() {
+	    return textureHeight;
+	}
+
+	@Override
+	public int textureU() {
+	    return textureU;
+	}
+
+	@Override
+	public int textureV() {
+	    return textureV;
+	}
+
+	@Override
+	public int textureWidth() {
+	    return textureWidth;
+	}
+
+    }
+}

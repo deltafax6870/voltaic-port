@@ -1,0 +1,18 @@
+package voltaic.datagen.client;
+
+import net.minecraft.data.PackOutput;
+import voltaic.Voltaic;
+import voltaic.datagen.utils.client.BaseSoundProvider;
+import voltaic.registers.VoltaicSounds;
+
+public class VoltaicSoundProvider extends BaseSoundProvider {
+    public VoltaicSoundProvider(PackOutput output) {
+	super(output, Voltaic.ID);
+    }
+
+    @Override
+    public void registerSounds() {
+	add(VoltaicSounds.SOUND_BATTERY_SWAP);
+	add(VoltaicSounds.SOUND_PRESSURERELEASE);
+    }
+}

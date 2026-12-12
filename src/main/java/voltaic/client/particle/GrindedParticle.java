@@ -1,0 +1,108 @@
+package voltaic.client.particle;
+
+import javax.annotation.Nullable;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
+
+public class GrindedParticle extends SingleQuadParticle {
+
+    private final BlockState sourceState;
+    private @Nullable BlockPos sourcePos;
+    private final float uCoord;
+    private final float vCoord;
+
+    public GrindedParticle(ClientLevel world, double x, double y, double z, double motionX, double motionY,
+	    double motionZ, BlockState state) {
+	super(world, x, y, z, motionX, motionY, motionZ, Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state).particleMaterial(world, BlockPos.containing(x, y, z), state).sprite());
+	sourceState = state;
+	setSprite(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state).particleMaterial(world, BlockPos.containing(x, y, z), state).sprite());
+	gravity = 1.0F;
+	rCol = 0.6F;
+	gCol = 0.6F;
+	bCol = 0.6F;
+	quadSize /= 3.0F;
+	uCoord = random.nextFloat() * 3.0F;
+	vCoord = random.nextFloat() * 3.0F;
+    }
+
+    @Override
+    public SingleQuadParticle.Layer getLayer() {
+	return SingleQuadParticle.Layer.bySprite(sprite);
+    }
+
+    public GrindedParticle setBlockPos(BlockPos pos) {
+	updateSprite(pos);
+	sourcePos = pos;
+	if (sourceState.is(Blocks.GRASS_BLOCK))
+	    return this;
+	multiplyColor(pos);
+	return this;
+    }
+
+    public GrindedParticle init() {
+	sourcePos = new BlockPos((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
+	if (sourceState.is(Blocks.GRASS_BLOCK))
+	    return this;
+	multiplyColor(sourcePos);
+	return this;
+    }
+
+    @Override
+    public void tick() {
+	if (sourcePos != null)
+	    updateSprite(sourcePos.above());
+	super.tick();
+    }
+
+    protected void multiplyColor(@Nullable BlockPos pos) {
+	var source = Minecraft.getInstance().getBlockColors().getTintSource(sourceState, 0);
+        int i = source == null ? -1 : pos == null ? source.color(sourceState) : source.colorInWorld(sourceState, level, pos);
+	rCol *= (i >> 16 & 255) / 255.0F;
+	gCol *= (i >> 8 & 255) / 255.0F;
+	bCol *= (i & 255) / 255.0F;
+    }
+
+    @Override
+    protected float getU0() {
+	return sprite.getU((uCoord + 1.0F) / 4.0F);
+    }
+
+    @Override
+    protected float getU1() {
+	return sprite.getU(uCoord / 4.0F);
+    }
+
+    @Override
+    protected float getV0() {
+	return sprite.getV(vCoord / 4.0F);
+    }
+
+    @Override
+    protected float getV1() {
+	return sprite.getV((vCoord + 1.0F) / 4.0F);
+    }
+
+    @Override
+    public int getLightCoords(float partialTick) {
+	int i = super.getLightCoords(partialTick);
+	int j = LevelRenderer.getLightCoords(level,
+		new BlockPos((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z)));
+	return i == 0 ? j : i;
+    }
+
+    private void updateSprite(BlockPos pos) {
+	// MC 1.21.5 dropped BlockModelShaper#getTexture(state, level, pos); the block's
+	// baked model now
+	// carries the particle sprite itself, which is also what a breaking-block
+	// animation uses.
+	setSprite(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(sourceState).particleMaterial(level, pos, sourceState).sprite());
+    }
+}

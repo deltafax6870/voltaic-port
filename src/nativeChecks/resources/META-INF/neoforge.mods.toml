@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[11,)"
+license="AURILISDEV LICENSE"
+[[mods]]
+modId="voltaic_native_checks"
+version="1"
+displayName="Isolated native transfer checks"

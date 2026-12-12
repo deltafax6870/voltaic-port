@@ -1,0 +1,24 @@
+[versions]
+mod = "1.2.4"
+minecraft = "26.1.2"
+minecraftRange = "[26.1.2]"
+# forge deps
+neoforge = "26.1.2.126"
+neoforgeRange = "[26.1.2.126,26.2)"
+loaderRange = "[4,)"
+jei = "24.2.0.6"
+# PARKED: Mekanism - no 1.21.4+ build available. Will be restored when Mekanism ports.
+
+[libraries]
+neo-neoforge = { module = "net.neoforged:neoforge", version.ref = "neoforge" }
+jeiApiCommon = { module = "mezz.jei:jei-1.21.8-common-api", version.ref = "jei" }
+jeiApiNeoforge = { module = "mezz.jei:jei-1.21.8-neoforge-api", version.ref = "jei" }
+jei = { module = "mezz.jei:jei-1.21.8-neoforge", version.ref = "jei" }
+# PARKED: Mekanism - no 1.21.4+ build available. Will be restored when Mekanism ports.
+# mekanism = { module = "mekanism:Mekanism", version.ref = "mekanism" }
+
+[bundles]
+jeiApi = ["jeiApiCommon", "jeiApiNeoforge"]
+
+[plugins]
+moddev = { id = "net.neoforged.moddev", version = "2.0.140" }

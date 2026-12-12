@@ -1,0 +1,6 @@
+{
+  "minecraft:water": {
+    "level": 1.0,
+    "transmission": 0.7
+  }
+}

@@ -1,0 +1,33 @@
+package voltaic.common.packet.types.client;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import voltaic.common.packet.NetworkHandler;
+
+public class PacketSpawnSmokeParticle implements CustomPacketPayload {
+
+    public static final Identifier PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler
+	    .id("packetspawnsmokeparticle");
+    public static final Type<PacketSpawnSmokeParticle> TYPE = new Type<>(PACKET_SPAWNSMOKEPARTICLE_PACKETID);
+    public static final StreamCodec<ByteBuf, PacketSpawnSmokeParticle> CODEC = StreamCodec
+	    .composite(BlockPos.STREAM_CODEC, instance0 -> instance0.pos, PacketSpawnSmokeParticle::new);
+
+    private final BlockPos pos;
+
+    public PacketSpawnSmokeParticle(BlockPos pos) {
+	this.pos = pos;
+    }
+
+    public static void handle(PacketSpawnSmokeParticle message, IPayloadContext context) {
+	ClientBarrierMethods.handlerSpawnSmokeParicle(message.pos);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+	return TYPE;
+    }
+}

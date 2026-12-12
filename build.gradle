@@ -1,0 +1,263 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'maven-publish'
+    alias(libs.plugins.moddev)
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
+    // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
+    // documentation attached on cursor hover of gradle classes and methods. However, this comes with increased
+    // file size for Gradle. If you do switch this to ALL, run the Gradle wrapper task twice afterwards.
+    // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+var minecraft_version = libs.versions.minecraft.get()
+var minecraft_version_range = libs.versions.minecraftRange.get()
+var neo_version = libs.versions.neoforge.get()
+var neo_version_range = libs.versions.neoforgeRange.get()
+var loader_version_range = libs.versions.loaderRange.get()
+
+group = mod_group_id
+version = "${minecraft_version}-" + mod_version
+
+// Gradle 9 removed the top-level libsDirName/distsDirName project properties (they only
+// redirected build outputs to a sibling folder). Dropped for the ModDevGradle/Gradle 9 port.
+
+repositories {
+    if (providers.gradleProperty('neoForgeMirror').isPresent()) {
+        maven {
+            url = uri(providers.gradleProperty('neoForgeMirror').get())
+            metadataSources { gradleMetadata(); mavenPom() }
+            content { includeGroup 'net.neoforged'; includeGroup 'net.neoforged.fancymodloader' }
+        }
+    }
+    mavenLocal()
+}
+
+base {
+    // Publish under the canonical `voltaic:Voltaic` Maven coordinate that every dependant
+    // (Electrodynamics, Nuclear-Science, Modular-Forcefields, Ballistix, Assembly-Line, Blastcraft)
+    // resolves against. This is deliberately decoupled from `mod_id` (`voltaic`), which is the
+    // in-game registry namespace, NOT the Maven artifactId. Keep this as `Voltaic`.
+    archivesName = 'Voltaic'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// MIGRATION DIAGNOSTIC: raise javac error cap so the full error list is visible (default stops at 100).
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '10000'])
+}
+
+// ModDevGradle. NeoForge is placed on the compile/runtime classpath automatically from
+// `neoForge.version`; access transformers are auto-detected from
+// src/main/resources/META-INF/accesstransformer.cfg, so no explicit AT wiring is needed.
+neoForge {
+    version = neo_version
+
+    runs {
+
+        configureEach {
+
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Datagen. ModDevGradle names this run "data", so the task is `gradlew runData`
+        // (the 1.21.5 NeoGradle port used `runClientData`). Generate BOTH client assets and
+        // server data from a single client-data run; split datagen is discouraged.
+        //
+        // The program arguments are NOT optional. DatagenModLoader.begin() only fires
+        // GatherDataEvent for mod ids present in its own mod set, so without '--mod' the
+        // event never fires for voltaic and the run silently produces zero providers
+        // ("Initializing Data Gatherer for mods []" / "All providers took: 0 ms").
+        // '--all' alongside '--mod' keeps the historical behaviour of generating for every
+        // loaded mod, and '--existing' lets providers see resources already in the project.
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // NeoForge is supplied by the ModDevGradle `neoForge { version }` block, not an explicit dep.
+    def localJei=fileTree(dir: '.local/dependencies', include: ['jei-26.1.2-*.jar'])
+    if(localJei.isEmpty()) compileOnly 'mezz.jei:jei-26.1.2-neoforge:29.47.0.111'
+    else compileOnly localJei
+    // PARKED: Mekanism - no 1.21.4+ build available. Will be restored when Mekanism ports.
+    // compileOnly libs.mekanism
+    if(providers.gradleProperty('withJei').isPresent()) {
+        if(localJei.isEmpty()) localRuntime 'mezz.jei:jei-26.1.2-neoforge:29.47.0.111'
+        else localRuntime localJei
+    }
+}
+
+tasks.register('sourcesJar', Jar).configure {
+    dependsOn classes
+    from sourceSets.main.allSource
+    archiveClassifier = 'sources'
+}
+
+tasks.register('deobfJar', Jar).configure {
+    from sourceSets.main.output
+    archiveClassifier = 'deobf'
+}
+
+// ModDevGradle produces the mod jar directly (no separate reobfJar task as in NeoGradle),
+// so publish no longer needs to depend on a reobfuscation step.
+
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_credits            : mod_credits,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+artifacts {
+    archives sourcesJar
+    archives deobfJar
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+// ModDevGradle wires IDE source/javadoc downloads via the `idea {}` block below; the
+// NeoGradle-only `selectSourceArtifactNg_...` task does not exist here.
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+repositories {
+    maven {
+        // location of the maven that hosts JEI files since January 2023
+        name = "Jared's maven"
+        url = "https://maven.blamejared.com/"
+    }
+    maven {
+        // location of a maven mirror for JEI files, as a fallback
+        name = "ModMaven"
+        url = "https://modmaven.dev"
+    }
+}
+
+// Native test bootstrap validates storage against the matching game's real data components.
+neoForge {
+    unitTest { enable(); testedMod = mods.named('voltaic') }
+}
+repositories { mavenCentral() }
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.named('test') { useJUnitPlatform() }
+tasks.named('jar') {
+    from('LICENSE.txt')
+    from('licenses') { into 'licenses' }
+}
+
+// Isolated game checks are separate from production output and are never packaged in the mod JAR.
+if (providers.gradleProperty('portNativeChecks').isPresent()) {
+    def nativeChecks=sourceSets.create('nativeChecks')
+    nativeChecks.compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    nativeChecks.runtimeClasspath += sourceSets.main.runtimeClasspath
+    neoForge {
+        mods { voltaic_native_checks { sourceSet nativeChecks } }
+        runs {
+            nativeCheckServer {
+                server(); gameDirectory=layout.projectDirectory.dir('.local/native-check-server')
+                programArgument '--nogui';jvmArguments.addAll(['-Xms256M','-Xmx1536M'])
+            }
+            nativeCheckClient {
+                client();gameDirectory=layout.projectDirectory.dir('.local/native-check-client')
+                jvmArguments.addAll(['-Xms256M','-Xmx2G'])
+            }
+            configureEach {
+                if(providers.gradleProperty('portFixtureRunId').isPresent())jvmArguments.add('-Dportedmod.fixtureRun='+providers.gradleProperty('portFixtureRunId').get())
+            }
+        }
+    }
+    tasks.named('runNativeCheckServer') {
+        doFirst {
+            def root=file('.local/native-check-server');root.mkdirs()
+            new File(root,'eula.txt').text='eula=true\n'
+            new File(root,'server.properties').text='server-ip=127.0.0.1\nserver-port=0\nlevel-name=validation\nlevel-seed=12345\nview-distance=2\nsimulation-distance=5\nonline-mode=false\nenable-rcon=false\nenable-query=false\nmax-players=1\n'
+            new File(root,'native-transfers.passed').delete()
+        }
+        doLast {if(!file('.local/native-check-server/native-transfers.passed').isFile())throw new GradleException('Native game transfer checks did not finish')}
+    }
+}
+
+if(providers.gradleProperty('portNativeChecks').isPresent()) {
+    tasks.named('runNativeCheckClient') {
+        doFirst {
+            def root=file('.local/native-check-client');root.mkdirs()
+            new File(root,'options.txt').text='onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:2\nsimulationDistance:5\ntutorialStep:none\n'
+            new File(root,'native-client.passed').delete()
+        }
+        doLast {if(!file('.local/native-check-client/native-client.passed').isFile())throw new GradleException('Native client rendering checks did not finish')}
+    }
+}

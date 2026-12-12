@@ -1,0 +1,58 @@
+package voltaic.common.recipe.categories.fluid2gas;
+
+import java.util.List;
+
+import com.mojang.datafixers.util.Pair;
+
+import voltaic.api.gas.GasStack;
+import voltaic.common.recipe.recipeutils.AbstractMaterialRecipe;
+import voltaic.common.recipe.recipeutils.FluidIngredient;
+import voltaic.common.recipe.recipeutils.ProbableFluid;
+import voltaic.common.recipe.recipeutils.ProbableGas;
+import voltaic.common.recipe.recipeutils.ProbableItem;
+import voltaic.prefab.tile.components.IComponentType;
+import voltaic.prefab.tile.components.type.ComponentFluidHandlerMulti;
+import voltaic.prefab.tile.components.type.ComponentProcessor;
+
+public abstract class Fluid2GasRecipe extends AbstractMaterialRecipe {
+
+    private final List<FluidIngredient> inputFluidIngredients;
+    private final GasStack outputGasStack;
+
+    public Fluid2GasRecipe(String recipeGroup, List<FluidIngredient> inputFluidIngredients, GasStack outputGasStack,
+	    double experience, int ticks, double usagePerTick, List<ProbableItem> itemBiproducts,
+	    List<ProbableFluid> fluidBiproducts, List<ProbableGas> gasBiproducts) {
+	super(recipeGroup, experience, ticks, usagePerTick, itemBiproducts, fluidBiproducts, gasBiproducts);
+	this.inputFluidIngredients = inputFluidIngredients;
+	this.outputGasStack = outputGasStack;
+    }
+
+    @Override
+    public boolean matchesRecipe(ComponentProcessor pr, int procNumber) {
+	Pair<List<Integer>, Boolean> pair = areFluidsValid(getFluidIngredients(), pr.getHolder()
+		.<ComponentFluidHandlerMulti>requireComponent(IComponentType.FluidHandler).getInputTanks());
+	if (!pair.getSecond())
+	    return false;
+	setFluidArrangement(pair.getFirst());
+	return true;
+    }
+
+    @Override
+    public GasStack getGasRecipeOutput() {
+	return outputGasStack;
+    }
+
+    @Override
+    public List<FluidIngredient> getFluidIngredients() {
+	return inputFluidIngredients;
+    }
+
+    public interface Factory<T extends Fluid2GasRecipe> {
+
+	T create(String recipeGroup, List<FluidIngredient> inputFluidIngredients, GasStack outputGasStack,
+		double experience, int ticks, double usagePerTick, List<ProbableItem> itemBiproducts,
+		List<ProbableFluid> fluidBiproducts, List<ProbableGas> gasBiproducts);
+
+    }
+
+}
