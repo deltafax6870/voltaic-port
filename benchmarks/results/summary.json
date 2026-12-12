@@ -1,0 +1,37 @@
+{
+  "title": "Voltaic",
+  "comparison": "Pre-optimization compatible native operation versus optimized operation; not old Minecraft versus new Minecraft",
+  "platform": "Linux",
+  "java": 25,
+  "minecraft": "26.1.2",
+  "neoforge": "26.1.2.126",
+  "data_file": "voltaic-connection-key.csv",
+  "raw_data_sha256": "ba3dde631396b0d258eb33291455e4d84d01220788d7c467be3a8749f2b76aed",
+  "metrics": [
+    {
+      "metric": "Connection key CPU",
+      "unit": "nanoseconds / lookup",
+      "original_port": {
+        "median": 79.3091765,
+        "samples": 16
+      },
+      "optimized": {
+        "median": 17.8984105,
+        "samples": 16
+      }
+    },
+    {
+      "metric": "Connection key allocation",
+      "unit": "bytes / lookup",
+      "original_port": {
+        "median": 64.0,
+        "samples": 16
+      },
+      "optimized": {
+        "median": 0.0,
+        "samples": 16
+      }
+    }
+  ],
+  "privacy": "Only measurement values, units, sample counts, source revisions and checksums retained; no identities, paths, addresses, credentials or raw game logs."
+}

@@ -71,3 +71,9 @@ repo/
 /*_err.txt
 /output.txt
 /.eclipse/
+
+# Local upstream scratch and development output
+parked/
+idesetup/
+output.txt
+capeplayers.txt

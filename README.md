@@ -1,5 +1,7 @@
 # Voltaic compatibility port for Minecraft 26.1.2
 
+[**Optimization report, benchmark data, and plots**](optimization.md) · [Reproduction and contribution guide](CONTRIBUTING.md)
+
 A modified NeoForge compatibility build of [Voltaic](https://github.com/aurilisdev/Voltaic), originally created by Sebastian Siljuholtet Johansen (aurilisdev), with skip999 and upstream contributors. The [official download page](https://www.curseforge.com/minecraft/mc-mods/voltaic) and original license are linked in [the attribution](licenses/UPSTREAM.md). This is an unofficial modified version.
 
 ## Requirements and build
