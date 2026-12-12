@@ -8,6 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import voltaic.common.recipe.VoltaicRecipeSerializer;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
 import voltaic.common.recipe.recipeutils.ProbableFluid;
@@ -30,7 +31,7 @@ public class Fluid2FluidRecipeSerializer<T extends Fluid2FluidRecipe> extends Vo
 		//
 		FluidIngredient.LIST_CODEC.fieldOf(FLUID_INPUTS).forGetter(T::getFluidIngredients),
 		//
-		FluidStack.CODEC.fieldOf(OUTPUT).forGetter(T::getFluidRecipeOutput),
+		FluidStackTemplate.CODEC.fieldOf(OUTPUT).forGetter(T::getFluidRecipeOutputTemplate),
 		//
 		Codec.DOUBLE.optionalFieldOf(EXPERIENCE, 0.0).forGetter(T::getXp),
 		//
@@ -54,7 +55,7 @@ public class Fluid2FluidRecipeSerializer<T extends Fluid2FluidRecipe> extends Vo
 	);
 
 	streamCodec = CodecUtils.composite(ByteBufCodecs.STRING_UTF8, T::getGroup, FluidIngredient.LIST_STREAM_CODEC,
-		T::getFluidIngredients, FluidStack.STREAM_CODEC, T::getFluidRecipeOutput, ByteBufCodecs.DOUBLE,
+		T::getFluidIngredients, FluidStackTemplate.STREAM_CODEC, T::getFluidRecipeOutputTemplate, ByteBufCodecs.DOUBLE,
 		T::getXp, ByteBufCodecs.INT, T::getTicks, ByteBufCodecs.DOUBLE, T::getUsagePerTick,
 		ProbableItem.LIST_STREAM_CODEC, T::getItemBiproducts, ProbableFluid.LIST_STREAM_CODEC,
 		T::getFluidBiproducts, ProbableGas.LIST_STREAM_CODEC, T::getGasBiproducts, factory::create);

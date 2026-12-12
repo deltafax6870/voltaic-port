@@ -15,10 +15,10 @@ public class ProbableGas extends AbstractProbable<GasStack> {
 
     public static final Codec<ProbableGas> CODEC = RecordCodecBuilder.create(instance -> instance
 	    .group(VoltaicGases.GAS_REGISTRY.byNameCodec().fieldOf("gas")
-		    .forGetter(instance0 -> instance0.stack.getGas()),
-		    Codec.INT.fieldOf("amount").forGetter(instance0 -> instance0.stack.getAmount()),
-		    Codec.INT.fieldOf("temp").forGetter(instance0 -> instance0.stack.getTemperature()),
-		    Codec.INT.fieldOf("pressure").forGetter(instance0 -> instance0.stack.getPressure()),
+		    .forGetter(instance0 -> instance0.getFullStack().getGas()),
+		    Codec.INT.fieldOf("amount").forGetter(instance0 -> instance0.getFullStack().getAmount()),
+		    Codec.INT.fieldOf("temp").forGetter(instance0 -> instance0.getFullStack().getTemperature()),
+		    Codec.INT.fieldOf("pressure").forGetter(instance0 -> instance0.getFullStack().getPressure()),
 		    Codec.DOUBLE.fieldOf("chance").forGetter(ProbableGas::getChance))
 	    .apply(instance,
 		    (gas, amt, temp, pres, chance) -> new ProbableGas(new GasStack(gas, amt, temp, pres), chance)));
@@ -66,6 +66,7 @@ public class ProbableGas extends AbstractProbable<GasStack> {
     }
 
     public GasStack roll() {
+	GasStack stack=getFullStack();
 	double random = nextRoll();
 	if (passesChance(random)) {
 	    int amount = isGuaranteed() ? stack.getAmount() : (int) (stack.getAmount() * random);

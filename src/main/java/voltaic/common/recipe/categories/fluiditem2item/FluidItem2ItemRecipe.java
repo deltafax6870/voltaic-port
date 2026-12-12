@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import voltaic.common.recipe.recipeutils.AbstractMaterialRecipe;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
@@ -20,10 +21,10 @@ public abstract class FluidItem2ItemRecipe extends AbstractMaterialRecipe {
 
     private final List<CountableIngredient> ingredients;
     private final List<FluidIngredient> fluidIngredients;
-    private final ItemStack outputItemStack;
+    private final ItemStackTemplate outputItemStack;
 
     public FluidItem2ItemRecipe(String group, List<CountableIngredient> itemInputs, List<FluidIngredient> fluidInputs,
-	    ItemStack itemOutput, double experience, int ticks, double usagePerTick, List<ProbableItem> itemBiproducts,
+	    ItemStackTemplate itemOutput, double experience, int ticks, double usagePerTick, List<ProbableItem> itemBiproducts,
 	    List<ProbableFluid> fluidBiproducts, List<ProbableGas> gasBiproducts) {
 	super(group, experience, ticks, usagePerTick, itemBiproducts, fluidBiproducts, gasBiproducts);
 	ingredients = itemInputs;
@@ -50,7 +51,7 @@ public abstract class FluidItem2ItemRecipe extends AbstractMaterialRecipe {
 
     @Override
     public ItemStack getItemRecipeOutput() {
-	return outputItemStack;
+	return outputItemStack.create();
     }
 
     @Override
@@ -63,10 +64,12 @@ public abstract class FluidItem2ItemRecipe extends AbstractMaterialRecipe {
 	return ingredients;
     }
 
+    public ItemStackTemplate getItemRecipeOutputTemplate() { return outputItemStack; }
+
     public interface Factory<T extends FluidItem2ItemRecipe> {
 
 	T create(String group, List<CountableIngredient> itemInputs, List<FluidIngredient> fluidInputs,
-		ItemStack itemOutput, double experience, int ticks, double usagePerTick,
+		ItemStackTemplate itemOutput, double experience, int ticks, double usagePerTick,
 		List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 		List<ProbableGas> gasBiproducts);
 

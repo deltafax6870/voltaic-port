@@ -45,7 +45,7 @@ public class Fluid2FluidBuilder<T extends Fluid2FluidRecipe> extends BaseRecipeB
 	for (Pair<TagKey<Fluid>, Integer> pair : tagFluidIngredients) {
 	    ings.add(new FluidIngredient(pair.getFirst(), pair.getSecond()));
 	}
-	return factory.create(group, ings, output, experience, processTime, usagePerTick, itemBiproducts,
+	return factory.create(group, ings, net.neoforged.neoforge.fluids.FluidStackTemplate.fromNonEmptyStack(output), experience, processTime, usagePerTick, itemBiproducts,
 		fluidBiproducts, gasBiproducts);
     }
 

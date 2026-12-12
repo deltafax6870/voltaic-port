@@ -379,7 +379,7 @@ public class RenderingUtils {
     public static int getGuiTint() {return GUI_TINT.get().color;}
 
     public static RenderType beaconType() {
-	return net.minecraft.client.renderer.rendertype.RenderTypes.beaconBeam(Voltaic.vanillarl("textures/entity/beacon_beam.png"), true);
+	return net.minecraft.client.renderer.rendertype.RenderTypes.beaconBeam(net.minecraft.client.renderer.blockentity.BeaconRenderer.BEAM_LOCATION, true);
     }
 
     public static void resetShaderColor() {

@@ -6,6 +6,7 @@ import java.util.List;
 import com.mojang.datafixers.util.Pair;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import voltaic.common.recipe.recipeutils.AbstractMaterialRecipe;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
@@ -19,9 +20,9 @@ import voltaic.prefab.tile.components.type.ComponentProcessor;
 public abstract class Item2FluidRecipe extends AbstractMaterialRecipe {
 
     private final List<CountableIngredient> inputItems;
-    private final FluidStack outputFluid;
+    private final FluidStackTemplate outputFluid;
 
-    public Item2FluidRecipe(String group, List<CountableIngredient> itemInputs, FluidStack fluidOutput,
+    public Item2FluidRecipe(String group, List<CountableIngredient> itemInputs, FluidStackTemplate fluidOutput,
 	    double experience, int ticks, double usagePerTick, List<ProbableItem> itemBiproducts,
 	    List<ProbableFluid> fluidBiproducts, List<ProbableGas> gasBiproducts) {
 	super(group, experience, ticks, usagePerTick, itemBiproducts, fluidBiproducts, gasBiproducts);
@@ -43,7 +44,7 @@ public abstract class Item2FluidRecipe extends AbstractMaterialRecipe {
 
     @Override
     public FluidStack getFluidRecipeOutput() {
-	return outputFluid;
+	return outputFluid.create();
     }
 
     @Override
@@ -56,9 +57,11 @@ public abstract class Item2FluidRecipe extends AbstractMaterialRecipe {
 	return new ArrayList<>();
     }
 
+    public FluidStackTemplate getFluidRecipeOutputTemplate() { return outputFluid; }
+
     public interface Factory<T extends Item2FluidRecipe> {
 
-	T create(String group, List<CountableIngredient> itemInputs, FluidStack fluidOutput, double experience,
+	T create(String group, List<CountableIngredient> itemInputs, FluidStackTemplate fluidOutput, double experience,
 		int ticks, double usagePerTick, List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 		List<ProbableGas> gasBiproducts);
 

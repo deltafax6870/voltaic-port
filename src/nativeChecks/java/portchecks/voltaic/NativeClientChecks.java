@@ -108,12 +108,17 @@ public final class NativeClientChecks {
     private static final class TileRenderer extends AbstractTileRenderer<voltaic.api.multiblock.subnodebased.TileMultiSubnode> {
         TileRenderer(BlockEntityRendererProvider.Context context){super(context);}
         @Override public void render(voltaic.api.multiblock.subnodebased.TileMultiSubnode tile,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay,Vec3 camera){
+            var nativeBlock=new net.minecraft.client.renderer.block.BlockModelRenderState();
+            Minecraft.getInstance().getBlockModelResolver().update(nativeBlock,Blocks.GOLD_BLOCK.defaultBlockState(),net.minecraft.client.renderer.block.model.BlockDisplayContext.create());
+            pose.pushPose();pose.translate(1,0,0);
+            ((voltaic.client.render.nativebridge.NativeRenderBuffers)buffers).captureBlock(nativeBlock,pose.last(),light,overlay);
+            pose.popPose();
             EXTRACTS.incrementAndGet();pose.pushPose();pose.translate(0.5,0.5,0.5);pose.scale(0.65F,0.65F,0.65F);
             var parts=new ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(Blocks.IRON_BLOCK.defaultBlockState()).collectParts(net.minecraft.util.RandomSource.create(0),parts);
             for(var part:parts)RenderingUtils.renderModel(part,net.minecraft.client.renderer.chunk.ChunkSectionLayer.SOLID,pose,buffers,light,overlay);
             pose.popPose();pose.pushPose();pose.translate(0.5,1.25,0.5);pose.scale(0.7F,0.7F,0.7F);renderItem(new ItemStack(Items.DIAMOND),ItemDisplayContext.FIXED,light,overlay,pose,buffers,tile.getLevel(),0);pose.popPose();
             RenderingUtils.renderSolidColorBox(pose,Minecraft.getInstance(),buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.entitySolid(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)),new AABB(0.15,0.1,0.1,0.3,0.85,0.9),0.2F,0.8F,0.3F,1,light,overlay,RenderingUtils.ALL_FACES);
         }
-        @Override public void submit(voltaic.client.render.nativebridge.NativeTileRenderState state,PoseStack pose,SubmitNodeCollector output,net.minecraft.client.renderer.state.level.CameraRenderState camera){if(state.geometry==null||state.geometry.draws().size()<3)throw new AssertionError("Tile geometry was not frozen");SUBMITS.incrementAndGet();super.submit(state,pose,output,camera);}
+        @Override public void submit(voltaic.client.render.nativebridge.NativeTileRenderState state,PoseStack pose,SubmitNodeCollector output,net.minecraft.client.renderer.state.level.CameraRenderState camera){if(state.geometry==null||state.geometry.draws().size()<4)throw new AssertionError("Tile geometry was not frozen");SUBMITS.incrementAndGet();super.submit(state,pose,output,camera);}
     }
 }

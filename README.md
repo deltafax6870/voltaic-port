@@ -11,7 +11,7 @@ A modified NeoForge compatibility build of [Voltaic](https://github.com/aurilisd
 
 ## Port behavior
 
-All production sources are included. The port uses native GUI extraction and input events, managed atlases and fluid models, detached block-entity and cape render submissions, native model material flags, and the current recipe and persistence APIs.
+All production sources are included. The port uses native GUI extraction and input events, managed atlases and fluid models, detached block-entity and cape render submissions, native model material flags, and the current recipe and persistence APIs. Machine recipe outputs and probabilistic byproducts retain immutable native item/fluid templates during datapack loading; mutable stacks are created only when requested at runtime.
 
 Fluid and energy transactions preserve tentative state until commit. Inventory transfers use NeoForge's canonical per-slot transaction journals. Sided multiblock forwarding is retained. Item/fluid data components survive rollback, transfer and save/load. Charged machine item tooltips and stack limits read the current nested property format with legacy fallback.
 

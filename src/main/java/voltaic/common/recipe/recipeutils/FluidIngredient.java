@@ -94,7 +94,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 	    Fluid fluid = ing.fluid;
 	    if (fluid != null) {
 		buf.writeByte(TYPE_FLUID);
-		FluidStack.STREAM_CODEC.encode(buf, new FluidStack(fluid, ing.amount));
+		net.neoforged.neoforge.fluids.FluidStackTemplate.STREAM_CODEC.encode(buf, new net.neoforged.neoforge.fluids.FluidStackTemplate(fluid, ing.amount));
 		return;
 	    }
 
@@ -108,7 +108,10 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
 	    case TYPE_TAG ->
 		new FluidIngredient(TagKey.create(Registries.FLUID, buf.readIdentifier()), buf.readInt());
 
-	    case TYPE_FLUID -> new FluidIngredient(FluidStack.STREAM_CODEC.decode(buf));
+	    case TYPE_FLUID -> {
+            var template=net.neoforged.neoforge.fluids.FluidStackTemplate.STREAM_CODEC.decode(buf);
+            yield new FluidIngredient(template.fluid().value(),template.amount());
+        }
 
 	    default -> throw new IllegalStateException("Unknown FluidIngredient type");
 	    };
@@ -154,7 +157,7 @@ public class FluidIngredient implements Predicate<FluidStack>, ICustomIngredient
     }
 
     public FluidIngredient(Fluid fluid, int amount) {
-	this(new FluidStack(fluid, amount));
+	this(null, fluid, amount);
     }
 
     public FluidIngredient(TagKey<Fluid> tag, int amount) {

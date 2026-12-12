@@ -45,7 +45,7 @@ public class Item2ItemBuilder<T extends Item2ItemRecipe> extends BaseRecipeBuild
 	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofTag(pair.getFirst(), registries),
 		    pair.getSecond()));
 	}
-	return factory.create(group, itemIngs, output, experience, processTime, usagePerTick, itemBiproducts,
+	return factory.create(group, itemIngs, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(output), experience, processTime, usagePerTick, itemBiproducts,
 		fluidBiproducts, gasBiproducts);
     }
 

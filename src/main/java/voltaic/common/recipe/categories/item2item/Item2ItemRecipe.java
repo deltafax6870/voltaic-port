@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import voltaic.common.recipe.VoltaicRecipe;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
 import voltaic.common.recipe.recipeutils.ProbableFluid;
@@ -18,9 +19,9 @@ import voltaic.prefab.tile.components.type.ComponentProcessor;
 public abstract class Item2ItemRecipe extends VoltaicRecipe {
 
     private final List<CountableIngredient> inputItems;
-    private final ItemStack outputItem;
+    private final ItemStackTemplate outputItem;
 
-    public Item2ItemRecipe(String group, List<CountableIngredient> inputs, ItemStack output, double experience,
+    public Item2ItemRecipe(String group, List<CountableIngredient> inputs, ItemStackTemplate output, double experience,
 	    int ticks, double usagePerTick, List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 	    List<ProbableGas> gasBiproducts) {
 	super(group, experience, ticks, usagePerTick, itemBiproducts, fluidBiproducts, gasBiproducts);
@@ -50,16 +51,18 @@ public abstract class Item2ItemRecipe extends VoltaicRecipe {
     }
 
     public ItemStack getItemRecipeOutput() {
-	return outputItem;
+	return outputItem.create();
     }
 
     public List<CountableIngredient> getCountedIngredients() {
 	return inputItems;
     }
 
+    public ItemStackTemplate getItemRecipeOutputTemplate() { return outputItem; }
+
     public interface Factory<T extends Item2ItemRecipe> {
 
-	T create(String group, List<CountableIngredient> inputs, ItemStack output, double experience, int ticks,
+	T create(String group, List<CountableIngredient> inputs, ItemStackTemplate output, double experience, int ticks,
 		double usagePerTick, List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 		List<ProbableGas> gasBiproducts);
 

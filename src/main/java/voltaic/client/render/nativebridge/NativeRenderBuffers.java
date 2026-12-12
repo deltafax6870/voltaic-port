@@ -33,6 +33,12 @@ public final class NativeRenderBuffers implements MultiBufferSource {
         var local=pose.copy();
         draws.add((root,collector)->{var scratch=new PoseStack();compose(scratch.last(),root.last(),local);item.submit(scratch,collector,light,overlay,0);});
     }
+    /** Captures a resolved native block model, including its tint and special-model layers. */
+    public void captureBlock(net.minecraft.client.renderer.block.BlockModelRenderState block,PoseStack.Pose pose,int light,int overlay) {
+        if(frozen)throw new IllegalStateException("Geometry capture is frozen");
+        var local=pose.copy();
+        draws.add((root,collector)->{var scratch=new PoseStack();compose(scratch.last(),root.last(),local);block.submit(scratch,collector,light,overlay,0);});
+    }
     public Snapshot freeze() {
         if(frozen)throw new IllegalStateException("Geometry capture is frozen");frozen=true;
         raw.forEach((type,vertices)->{var replay=vertices.freeze();if(!vertices.isEmpty())draws.add((root,collector)->collector.submitCustomGeometry(root,type,replay::accept));});

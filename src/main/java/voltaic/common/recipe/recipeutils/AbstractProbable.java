@@ -4,16 +4,20 @@ import voltaic.Voltaic;
 
 abstract class AbstractProbable<T> {
 
-    protected final T stack;
+    private final java.util.function.Supplier<T> stack;
     private final double chance;
 
     protected AbstractProbable(T stack, double chance) {
-	this.stack = stack;
+	this.stack = () -> stack;
 	this.chance = Math.clamp(chance, 0.0, 1.0);
     }
 
+    protected AbstractProbable(java.util.function.Supplier<T> stack, double chance) {
+        this.stack=stack;this.chance=Math.clamp(chance,0.0,1.0);
+    }
+
     public final T getFullStack() {
-	return stack;
+	return stack.get();
     }
 
     public final double getChance() {

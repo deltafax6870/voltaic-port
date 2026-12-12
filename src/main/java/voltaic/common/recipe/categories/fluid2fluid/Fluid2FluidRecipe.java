@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.datafixers.util.Pair;
 
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import voltaic.common.recipe.recipeutils.AbstractMaterialRecipe;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
 import voltaic.common.recipe.recipeutils.ProbableFluid;
@@ -17,9 +18,9 @@ import voltaic.prefab.tile.components.type.ComponentProcessor;
 public abstract class Fluid2FluidRecipe extends AbstractMaterialRecipe {
 
     private final List<FluidIngredient> inputFluidIngredients;
-    private final FluidStack outputFluidStack;
+    private final FluidStackTemplate outputFluidStack;
 
-    public Fluid2FluidRecipe(String recipeGroup, List<FluidIngredient> inputFluids, FluidStack outputFluid,
+    public Fluid2FluidRecipe(String recipeGroup, List<FluidIngredient> inputFluids, FluidStackTemplate outputFluid,
 	    double experience, int ticks, double usagePerTick, List<ProbableItem> itemBiproducts,
 	    List<ProbableFluid> fluidBiproducts, List<ProbableGas> gasBiproducts) {
 	super(recipeGroup, experience, ticks, usagePerTick, itemBiproducts, fluidBiproducts, gasBiproducts);
@@ -39,7 +40,7 @@ public abstract class Fluid2FluidRecipe extends AbstractMaterialRecipe {
 
     @Override
     public FluidStack getFluidRecipeOutput() {
-	return outputFluidStack;
+	return outputFluidStack.create();
     }
 
     @Override
@@ -47,9 +48,11 @@ public abstract class Fluid2FluidRecipe extends AbstractMaterialRecipe {
 	return inputFluidIngredients;
     }
 
+    public FluidStackTemplate getFluidRecipeOutputTemplate() { return outputFluidStack; }
+
     public interface Factory<T extends Fluid2FluidRecipe> {
 
-	T create(String recipeGroup, List<FluidIngredient> inputFluids, FluidStack outputFluid, double experience,
+	T create(String recipeGroup, List<FluidIngredient> inputFluids, FluidStackTemplate outputFluid, double experience,
 		int ticks, double usagePerTick, List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 		List<ProbableGas> gasBiproducts);
 

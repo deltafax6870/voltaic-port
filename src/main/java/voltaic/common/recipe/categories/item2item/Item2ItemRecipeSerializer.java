@@ -8,6 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import voltaic.common.recipe.VoltaicRecipeSerializer;
 import voltaic.common.recipe.recipeutils.CountableIngredient;
 import voltaic.common.recipe.recipeutils.ProbableFluid;
@@ -29,7 +30,7 @@ public class Item2ItemRecipeSerializer<T extends Item2ItemRecipe> extends Voltai
 		//
 		CountableIngredient.LIST_CODEC.fieldOf(ITEM_INPUTS).forGetter(T::getCountedIngredients),
 		//
-		ItemStack.CODEC.fieldOf(OUTPUT).forGetter(T::getItemRecipeOutput),
+		ItemStackTemplate.CODEC.fieldOf(OUTPUT).forGetter(T::getItemRecipeOutputTemplate),
 		//
 		Codec.DOUBLE.optionalFieldOf(EXPERIENCE, 0.0).forGetter(T::getXp),
 		//
@@ -53,8 +54,8 @@ public class Item2ItemRecipeSerializer<T extends Item2ItemRecipe> extends Voltai
 	);
 
 	streamCodec = CodecUtils.composite(ByteBufCodecs.STRING_UTF8, T::getGroup,
-		CountableIngredient.LIST_STREAM_CODEC, T::getCountedIngredients, ItemStack.STREAM_CODEC,
-		T::getItemRecipeOutput, ByteBufCodecs.DOUBLE, T::getXp, ByteBufCodecs.INT, T::getTicks,
+		CountableIngredient.LIST_STREAM_CODEC, T::getCountedIngredients, ItemStackTemplate.STREAM_CODEC,
+		T::getItemRecipeOutputTemplate, ByteBufCodecs.DOUBLE, T::getXp, ByteBufCodecs.INT, T::getTicks,
 		ByteBufCodecs.DOUBLE, T::getUsagePerTick, ProbableItem.LIST_STREAM_CODEC, T::getItemBiproducts,
 		ProbableFluid.LIST_STREAM_CODEC, T::getFluidBiproducts, ProbableGas.LIST_STREAM_CODEC,
 		T::getGasBiproducts, factory::create);

@@ -60,7 +60,7 @@ public class FluidItem2ItemBuilder<T extends FluidItem2ItemRecipe>
 	for (Pair<TagKey<Fluid>, Integer> pair : tagFluidIngredients) {
 	    fluidIngs.add(new FluidIngredient(pair.getFirst(), pair.getSecond()));
 	}
-	return factory.create(group, itemIngs, fluidIngs, output, experience, processTime, usagePerTick, itemBiproducts,
+	return factory.create(group, itemIngs, fluidIngs, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(output), experience, processTime, usagePerTick, itemBiproducts,
 		fluidBiproducts, gasBiproducts);
     }
 

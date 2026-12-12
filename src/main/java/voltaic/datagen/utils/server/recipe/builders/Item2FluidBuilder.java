@@ -47,7 +47,7 @@ public class Item2FluidBuilder<T extends Item2FluidRecipe> extends BaseRecipeBui
 	    itemIngs.add(new CountableIngredient(VoltaicRecipeIngredients.ofTag(pair.getFirst(), registries),
 		    pair.getSecond()));
 	}
-	return factory.create(group, itemIngs, output, experience, processTime, usagePerTick, itemBiproducts,
+	return factory.create(group, itemIngs, net.neoforged.neoforge.fluids.FluidStackTemplate.fromNonEmptyStack(output), experience, processTime, usagePerTick, itemBiproducts,
 		fluidBiproducts, gasBiproducts);
     }
 

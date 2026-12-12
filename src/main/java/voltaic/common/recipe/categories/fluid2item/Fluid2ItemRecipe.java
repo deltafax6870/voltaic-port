@@ -6,6 +6,7 @@ import java.util.List;
 import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import voltaic.common.recipe.recipeutils.AbstractMaterialRecipe;
 import voltaic.common.recipe.recipeutils.FluidIngredient;
 import voltaic.common.recipe.recipeutils.ProbableFluid;
@@ -18,9 +19,9 @@ import voltaic.prefab.tile.components.type.ComponentProcessor;
 public abstract class Fluid2ItemRecipe extends AbstractMaterialRecipe {
 
     private final List<FluidIngredient> inputFluids;
-    private final ItemStack outputItem;
+    private final ItemStackTemplate outputItem;
 
-    public Fluid2ItemRecipe(String group, List<FluidIngredient> fluidInputs, ItemStack itemOutput, double experience,
+    public Fluid2ItemRecipe(String group, List<FluidIngredient> fluidInputs, ItemStackTemplate itemOutput, double experience,
 	    int ticks, double usagePerTick, List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 	    List<ProbableGas> gasBiproducts) {
 	super(group, experience, ticks, usagePerTick, itemBiproducts, fluidBiproducts, gasBiproducts);
@@ -40,7 +41,7 @@ public abstract class Fluid2ItemRecipe extends AbstractMaterialRecipe {
 
     @Override
     public ItemStack getItemRecipeOutput() {
-	return outputItem;
+	return outputItem.create();
     }
 
     @Override
@@ -49,9 +50,11 @@ public abstract class Fluid2ItemRecipe extends AbstractMaterialRecipe {
 	return list;
     }
 
+    public ItemStackTemplate getItemRecipeOutputTemplate() { return outputItem; }
+
     public interface Factory<T extends Fluid2ItemRecipe> {
 
-	T create(String group, List<FluidIngredient> fluidInputs, ItemStack itemOutput, double experience, int ticks,
+	T create(String group, List<FluidIngredient> fluidInputs, ItemStackTemplate itemOutput, double experience, int ticks,
 		double usagePerTick, List<ProbableItem> itemBiproducts, List<ProbableFluid> fluidBiproducts,
 		List<ProbableGas> gasBiproducts);
 
